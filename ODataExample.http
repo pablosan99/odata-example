@@ -1,0 +1,546 @@
+# OData Example API - HTTP Request Examples
+# Use with REST Client extension in VS Code or similar tools
+# Base URL: https://localhost:5234/odata
+
+@baseUrl = https://localhost:5234/odata
+
+###############################################################################
+# METADATA & SERVICE DOCUMENT
+###############################################################################
+
+### Get OData Service Document
+GET {{baseUrl}}
+Accept: application/json
+
+### Get OData Metadata Document (EDM)
+GET {{baseUrl}}/$metadata
+Accept: application/xml
+
+###############################################################################
+# BASIC QUERIES - PRODUCTS
+###############################################################################
+
+### Get all products
+GET {{baseUrl}}/Products
+Accept: application/json
+
+### Get a single product by ID
+GET {{baseUrl}}/Products(1)
+Accept: application/json
+
+### Get product 5
+GET {{baseUrl}}/Products(5)
+Accept: application/json
+
+###############################################################################
+# BASIC QUERIES - CATEGORIES
+###############################################################################
+
+### Get all categories
+GET {{baseUrl}}/Categories
+Accept: application/json
+
+### Get a single category by ID
+GET {{baseUrl}}/Categories(1)
+Accept: application/json
+
+### Get products for a specific category
+GET {{baseUrl}}/Categories(1)/Products
+Accept: application/json
+
+###############################################################################
+# FILTERING ($filter)
+###############################################################################
+
+### Products with price greater than 100
+GET {{baseUrl}}/Products?$filter=price gt 100
+Accept: application/json
+
+### Products with price less than 50
+GET {{baseUrl}}/Products?$filter=price lt 50
+Accept: application/json
+
+### Products with price between 50 and 200
+GET {{baseUrl}}/Products?$filter=price ge 50 and price le 200
+Accept: application/json
+
+### Products in category 1 (Electronics)
+GET {{baseUrl}}/Products?$filter=categoryId eq 1
+Accept: application/json
+
+### Products with stock less than 50
+GET {{baseUrl}}/Products?$filter=stock lt 50
+Accept: application/json
+
+### Products with name containing "Laptop"
+GET {{baseUrl}}/Products?$filter=contains(name, 'Laptop')
+Accept: application/json
+
+### Products with name starting with "W"
+GET {{baseUrl}}/Products?$filter=startswith(name, 'W')
+Accept: application/json
+
+### Products with name ending with "Keyboard"
+GET {{baseUrl}}/Products?$filter=endswith(name, 'Keyboard')
+Accept: application/json
+
+### Complex filter: Electronics over $100
+GET {{baseUrl}}/Products?$filter=categoryId eq 1 and price gt 100
+Accept: application/json
+
+### Complex filter: Multiple categories
+GET {{baseUrl}}/Products?$filter=(categoryId eq 1 or categoryId eq 2) and price lt 500
+Accept: application/json
+
+### Categories with name containing "Book"
+GET {{baseUrl}}/Categories?$filter=contains(name, 'Book')
+Accept: application/json
+
+###############################################################################
+# SORTING ($orderby)
+###############################################################################
+
+### Products sorted by price (ascending)
+GET {{baseUrl}}/Products?$orderby=price
+Accept: application/json
+
+### Products sorted by price (descending)
+GET {{baseUrl}}/Products?$orderby=price desc
+Accept: application/json
+
+### Products sorted by name
+GET {{baseUrl}}/Products?$orderby=name
+Accept: application/json
+
+### Products sorted by category, then by price
+GET {{baseUrl}}/Products?$orderby=categoryId, price
+Accept: application/json
+
+### Products sorted by stock descending, then by name ascending
+GET {{baseUrl}}/Products?$orderby=stock desc, name asc
+Accept: application/json
+
+###############################################################################
+# PAGINATION ($top, $skip)
+###############################################################################
+
+### Get first 5 products
+GET {{baseUrl}}/Products?$top=5
+Accept: application/json
+
+### Get products 6-10 (skip 5, take 5)
+GET {{baseUrl}}/Products?$skip=5&$top=5
+Accept: application/json
+
+### Get products 11-15 (page 3 with page size 5)
+GET {{baseUrl}}/Products?$skip=10&$top=5
+Accept: application/json
+
+### Get top 3 most expensive products
+GET {{baseUrl}}/Products?$orderby=price desc&$top=3
+Accept: application/json
+
+###############################################################################
+# PROJECTION / SELECT ($select)
+###############################################################################
+
+### Get only product names and prices
+GET {{baseUrl}}/Products?$select=name,price
+Accept: application/json
+
+### Get only product ID and name
+GET {{baseUrl}}/Products?$select=id,name
+Accept: application/json
+
+### Get product ID, name, and stock
+GET {{baseUrl}}/Products?$select=id,name,stock
+Accept: application/json
+
+### Get category names only
+GET {{baseUrl}}/Categories?$select=name
+Accept: application/json
+
+###############################################################################
+# EXPAND / INCLUDE RELATED DATA ($expand)
+###############################################################################
+
+### Get products with their categories
+GET {{baseUrl}}/Products?$expand=category
+Accept: application/json
+
+### Get specific product with its category
+GET {{baseUrl}}/Products(1)?$expand=category
+Accept: application/json
+
+### Get categories with all their products
+GET {{baseUrl}}/Categories?$expand=products
+Accept: application/json
+
+### Get specific category with all its products
+GET {{baseUrl}}/Categories(1)?$expand=products
+Accept: application/json
+
+### Expand with select (products with category name only)
+GET {{baseUrl}}/Products?$expand=category($select=name)
+Accept: application/json
+
+### Expand with nested select
+GET {{baseUrl}}/Products?$expand=category($select=name)&$select=name,price
+Accept: application/json
+
+###############################################################################
+# COUNT ($count)
+###############################################################################
+
+### Get total count of products
+GET {{baseUrl}}/Products/$count
+Accept: text/plain
+
+### Get count of categories
+GET {{baseUrl}}/Categories/$count
+Accept: text/plain
+
+### Get products with count in response
+GET {{baseUrl}}/Products?$count=true
+Accept: application/json
+
+### Get count of filtered products (price > 100)
+GET {{baseUrl}}/Products/$count?$filter=price gt 100
+Accept: text/plain
+
+### Get products with filtering, count included
+GET {{baseUrl}}/Products?$filter=price gt 50&$count=true
+Accept: application/json
+
+###############################################################################
+# COMBINED QUERIES
+###############################################################################
+
+### Filter, sort, and paginate
+GET {{baseUrl}}/Products?$filter=price gt 50&$orderby=price desc&$top=5
+Accept: application/json
+
+### Filter, expand, and select
+GET {{baseUrl}}/Products?$filter=categoryId eq 1&$expand=category&$select=name,price
+Accept: application/json
+
+### Complete query: filter, sort, paginate, select, expand, count
+GET {{baseUrl}}/Products?$filter=price ge 50&$orderby=price desc&$top=10&$select=name,price,stock&$expand=category($select=name)&$count=true
+Accept: application/json
+
+### Affordable electronics sorted by price
+GET {{baseUrl}}/Products?$filter=categoryId eq 1 and price lt 100&$orderby=price
+Accept: application/json
+
+### Books with pagination
+GET {{baseUrl}}/Products?$filter=categoryId eq 2&$skip=0&$top=5
+Accept: application/json
+
+###############################################################################
+# CREATE (POST)
+###############################################################################
+
+### Create a new product
+POST {{baseUrl}}/Products
+Content-Type: application/json
+
+{
+  "name": "Wireless Keyboard",
+  "description": "Compact wireless keyboard with long battery life",
+  "price": 49.99,
+  "stock": 75,
+  "categoryId": 1
+}
+
+### Create another product
+POST {{baseUrl}}/Products
+Content-Type: application/json
+
+{
+  "name": "USB-C Hub",
+  "description": "7-in-1 USB-C hub with HDMI, USB 3.0, and card reader",
+  "price": 39.99,
+  "stock": 120,
+  "categoryId": 1
+}
+
+### Create a new category
+POST {{baseUrl}}/Categories
+Content-Type: application/json
+
+{
+  "name": "Furniture",
+  "description": "Home and office furniture"
+}
+
+### Create product with minimal data
+POST {{baseUrl}}/Products
+Content-Type: application/json
+
+{
+  "name": "Budget Mouse",
+  "price": 9.99,
+  "stock": 200,
+  "categoryId": 1
+}
+
+###############################################################################
+# UPDATE - FULL (PUT)
+###############################################################################
+
+### Update product 1 (full update)
+PUT {{baseUrl}}/Products(1)
+Content-Type: application/json
+
+{
+  "name": "Laptop Pro 15 - Updated",
+  "description": "High-performance laptop with 15-inch display - Now with more RAM",
+  "price": 1199.99,
+  "stock": 30,
+  "categoryId": 1
+}
+
+### Update category 1
+PUT {{baseUrl}}/Categories(1)
+Content-Type: application/json
+
+{
+  "name": "Electronics & Gadgets",
+  "description": "Electronic devices, gadgets, and accessories"
+}
+
+###############################################################################
+# UPDATE - PARTIAL (PATCH)
+###############################################################################
+
+### Update only the price of product 1
+PATCH {{baseUrl}}/Products(1)
+Content-Type: application/json
+
+{
+  "price": 1149.99
+}
+
+### Update only the stock of product 2
+PATCH {{baseUrl}}/Products(2)
+Content-Type: application/json
+
+{
+  "stock": 200
+}
+
+### Update price and stock of product 3
+PATCH {{baseUrl}}/Products(3)
+Content-Type: application/json
+
+{
+  "price": 399.99,
+  "stock": 50
+}
+
+### Update category description
+PATCH {{baseUrl}}/Categories(1)
+Content-Type: application/json
+
+{
+  "description": "Latest electronic devices and gadgets"
+}
+
+###############################################################################
+# DELETE
+###############################################################################
+
+### Delete product 19 (if it exists)
+DELETE {{baseUrl}}/Products(19)
+
+### Delete product 20 (if it exists)
+DELETE {{baseUrl}}/Products(20)
+
+### Delete category 6 (if it exists and has no products)
+DELETE {{baseUrl}}/Categories(6)
+
+###############################################################################
+# CUSTOM ACTIONS
+###############################################################################
+
+### Apply 10% discount to product 1
+POST {{baseUrl}}/Products(1)/Discount
+Content-Type: application/json
+
+{
+  "percentage": 10
+}
+
+### Apply 15% discount to product 2
+POST {{baseUrl}}/Products(2)/Discount
+Content-Type: application/json
+
+{
+  "percentage": 15
+}
+
+### Apply 25% discount to product 5
+POST {{baseUrl}}/Products(5)/Discount
+Content-Type: application/json
+
+{
+  "percentage": 25
+}
+
+### Bulk update stock - Add 50 units to all products
+POST {{baseUrl}}/Products/BulkUpdateStock
+Content-Type: application/json
+
+{
+  "quantity": 50
+}
+
+### Bulk update stock - Reduce by 10 units
+POST {{baseUrl}}/Products/BulkUpdateStock
+Content-Type: application/json
+
+{
+  "quantity": -10
+}
+
+###############################################################################
+# CUSTOM FUNCTIONS
+###############################################################################
+
+### Get expensive products (price >= $100)
+GET {{baseUrl}}/Products/GetExpensiveProducts(minPrice=100)
+Accept: application/json
+
+### Get expensive products (price >= $200)
+GET {{baseUrl}}/Products/GetExpensiveProducts(minPrice=200)
+Accept: application/json
+
+### Get expensive products with sorting
+GET {{baseUrl}}/Products/GetExpensiveProducts(minPrice=100)?$orderby=price desc
+Accept: application/json
+
+### Get expensive products with top 5
+GET {{baseUrl}}/Products/GetExpensiveProducts(minPrice=50)?$orderby=price desc&$top=5
+Accept: application/json
+
+### Get product count for category 1 (Electronics)
+GET {{baseUrl}}/Categories(1)/GetProductCount()
+Accept: application/json
+
+### Get product count for category 2 (Books)
+GET {{baseUrl}}/Categories(2)/GetProductCount()
+Accept: application/json
+
+### Get product count for category 3 (Clothing)
+GET {{baseUrl}}/Categories(3)/GetProductCount()
+Accept: application/json
+
+###############################################################################
+# ADVANCED SCENARIOS
+###############################################################################
+
+### Search for "laptop" in products with category
+GET {{baseUrl}}/Products?$filter=contains(tolower(name), 'laptop')&$expand=category
+Accept: application/json
+
+### Get out-of-stock or low-stock products (stock < 30)
+GET {{baseUrl}}/Products?$filter=stock lt 30&$orderby=stock
+Accept: application/json
+
+### Get premium products (price > 500) with category
+GET {{baseUrl}}/Products?$filter=price gt 500&$expand=category($select=name)&$select=name,price,stock&$orderby=price desc
+Accept: application/json
+
+### Get all categories with product count
+GET {{baseUrl}}/Categories?$expand=products($select=id)&$select=id,name
+Accept: application/json
+
+### Get products created in 2024
+GET {{baseUrl}}/Products?$filter=year(createdDate) eq 2024
+Accept: application/json
+
+### Get products by price range with pagination
+GET {{baseUrl}}/Products?$filter=price ge 20 and price le 100&$orderby=price&$skip=0&$top=10&$count=true
+Accept: application/json
+
+###############################################################################
+# ERROR TESTING
+###############################################################################
+
+### Get non-existent product (should return 404)
+GET {{baseUrl}}/Products(999)
+Accept: application/json
+
+### Get non-existent category (should return 404)
+GET {{baseUrl}}/Categories(999)
+Accept: application/json
+
+### Create product with invalid data (missing required fields)
+# POST {{baseUrl}}/Products
+# Content-Type: application/json
+#
+# {
+#   "name": "Test"
+# }
+
+### Create product with invalid category (should return 400)
+# POST {{baseUrl}}/Products
+# Content-Type: application/json
+#
+# {
+#   "name": "Invalid Product",
+#   "price": 99.99,
+#   "stock": 10,
+#   "categoryId": 999
+# }
+
+###############################################################################
+# BATCH OPERATIONS (Advanced)
+###############################################################################
+
+### Get multiple specific products efficiently
+# Note: OData batch requests require special formatting
+# This is a simplified example - actual batch syntax is more complex
+
+###############################################################################
+# NOTES
+###############################################################################
+
+# Query Options Quick Reference:
+# - $filter    : Filter results (eq, ne, gt, lt, ge, le, and, or, not, contains, startswith, endswith)
+# - $orderby   : Sort results (asc, desc)
+# - $top       : Limit number of results
+# - $skip      : Skip number of results (for pagination)
+# - $select    : Choose specific fields to return
+# - $expand    : Include related entities
+# - $count     : Get count of results
+# - $search    : Full-text search (basic implementation)
+#
+# HTTP Methods:
+# - GET        : Retrieve data
+# - POST       : Create new entity
+# - PUT        : Full update of entity
+# - PATCH      : Partial update of entity
+# - DELETE     : Remove entity
+#
+# Custom Operations:
+# - Actions    : POST to /EntitySet(key)/ActionName or /EntitySet/ActionName
+# - Functions  : GET to /EntitySet/FunctionName(params) or /EntitySet(key)/FunctionName()
+#
+# Response Formats:
+# - application/json   : JSON format (default)
+# - application/xml    : XML format
+# - text/plain         : Plain text (for $count)
+#
+# Testing Tips:
+# 1. Start with simple queries and gradually add complexity
+# 2. Use $count=true to see total number of results
+# 3. Combine $filter with $expand to see related data
+# 4. Use $select to reduce response size
+# 5. Test error scenarios to understand API behavior
+#
+# VS Code REST Client Extension:
+# - Press Ctrl+Alt+R (or Cmd+Alt+R on Mac) to send a request
+# - Use ### to separate requests
+# - Use @variable to define and reuse variables
+# - Click "Send Request" link above each ### separator
