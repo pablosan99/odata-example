@@ -14,7 +14,6 @@ class Program
         Console.WriteLine("==============================================");
         Console.WriteLine();
 
-        // Parse command line arguments for custom base URL
         string baseUrl = args.Length > 0 ? args[0] : "https://localhost:5234/odata";
         Console.WriteLine($"Connecting to: {baseUrl}");
         Console.WriteLine();

@@ -13,6 +13,7 @@ namespace ODataExample.Controllers;
 /// <summary>
 /// OData controller for managing products
 /// </summary>
+[Route("odata/products")]
 public class ProductsController : ODataController
 {
     private readonly ApplicationDbContext _context;
