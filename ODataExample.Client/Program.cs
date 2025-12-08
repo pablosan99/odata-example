@@ -96,6 +96,10 @@ class Program
         Console.WriteLine("  18. Get expensive products");
         Console.WriteLine("  19. Get category product count");
         Console.WriteLine();
+        Console.WriteLine("BATCH OPERATIONS (Educational Demo):");
+        Console.WriteLine("  20. Parallel requests demo (batch alternative)");
+        Console.WriteLine("  21. Show batch request format");
+        Console.WriteLine();
         Console.WriteLine("  0.  Exit");
         Console.WriteLine("==============================================");
         Console.Write("Enter your choice: ");
@@ -163,6 +167,12 @@ class Program
                 break;
             case "19":
                 await GetCategoryProductCount();
+                break;
+            case "20":
+                await ExecuteParallelRequests();
+                break;
+            case "21":
+                ShowBatchFormat();
                 break;
             case "0":
                 Console.WriteLine("Goodbye!");
@@ -539,6 +549,20 @@ class Program
         }
 
         await _odataService!.GetCategoryProductCountAsync(id);
+    }
+
+    #endregion
+
+    #region Batch Operations (Educational Demo)
+
+    static async Task ExecuteParallelRequests()
+    {
+        await _odataService!.ExecuteParallelRequestsAsync();
+    }
+
+    static void ShowBatchFormat()
+    {
+        _odataService!.ShowBatchRequestFormat();
     }
 
     #endregion

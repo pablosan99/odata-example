@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.OData;
+using Microsoft.AspNetCore.OData.Batch;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OData.ModelBuilder;
 using ODataExample.Data;
@@ -39,7 +40,8 @@ builder.Services.AddControllers()
         .Expand()
         .Count()
         .SetMaxTop(100)
-        .AddRouteComponents("odata", modelBuilder.GetEdmModel()));
+        .EnableQueryFeatures()
+        .AddRouteComponents("odata", modelBuilder.GetEdmModel(), new DefaultODataBatchHandler()));
 
 builder.Services.AddOpenApi();
 

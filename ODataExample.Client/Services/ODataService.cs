@@ -382,6 +382,112 @@ public class ODataService
 
     #endregion
 
+    #region Batch Operations (Demo - Parallel Requests Alternative)
+
+    /// <summary>
+    /// Demonstrate parallel requests (alternative to batch)
+    /// NOTE: Batch requests are not fully supported in ASP.NET Core OData 9.x
+    /// This shows the equivalent using parallel async requests
+    /// </summary>
+    public async Task ExecuteParallelRequestsAsync()
+    {
+        Console.WriteLine("===========================================");
+        Console.WriteLine("BATCH ALTERNATIVE: Parallel Requests Demo");
+        Console.WriteLine("===========================================");
+        Console.WriteLine();
+        Console.WriteLine("NOTE: OData batch requests are not fully supported in ASP.NET Core OData 9.x.");
+        Console.WriteLine("This demonstrates the equivalent using parallel async requests.");
+        Console.WriteLine();
+        Console.WriteLine("In a true batch request, these 3 operations would be sent in ONE HTTP request.");
+        Console.WriteLine("Here we're simulating that with 3 parallel requests:");
+        Console.WriteLine();
+
+        var startTime = DateTime.Now;
+
+        // Execute 3 requests in parallel (simulating batch behavior)
+        var task1 = GetProductByIdAsync(1);
+        var task2 = GetProductByIdAsync(2);
+        var task3 = _client.For<Category>("Categories").Top(3).FindEntriesAsync();
+
+        Console.WriteLine("Executing 3 requests in parallel...");
+        await Task.WhenAll(task1, task2, task3);
+
+        var elapsedTime = (DateTime.Now - startTime).TotalMilliseconds;
+
+        Console.WriteLine();
+        Console.WriteLine($"All 3 requests completed in {elapsedTime:F0}ms");
+        Console.WriteLine();
+        Console.WriteLine("Results:");
+        Console.WriteLine("--------");
+
+        if (task1.Result != null)
+        {
+            Console.WriteLine($"Product 1: {task1.Result.Name} - ${task1.Result.Price:F2}");
+        }
+
+        if (task2.Result != null)
+        {
+            Console.WriteLine($"Product 2: {task2.Result.Name} - ${task2.Result.Price:F2}");
+        }
+
+        var categories = task3.Result.ToList();
+        Console.WriteLine($"Categories: Retrieved {categories.Count} categories");
+
+        Console.WriteLine();
+        Console.WriteLine("Benefits of True Batch Requests:");
+        Console.WriteLine("- Single HTTP connection (reduces overhead)");
+        Console.WriteLine("- Atomic operations with changesets (all-or-nothing)");
+        Console.WriteLine("- Reduced network latency");
+        Console.WriteLine("- Server can optimize execution");
+        Console.WriteLine();
+        Console.WriteLine("See BATCH_EXAMPLES.md for complete batch request documentation.");
+    }
+
+    /// <summary>
+    /// Show batch request format example (educational)
+    /// </summary>
+    public void ShowBatchRequestFormat()
+    {
+        Console.WriteLine("===========================================");
+        Console.WriteLine("BATCH REQUEST FORMAT EXAMPLE");
+        Console.WriteLine("===========================================");
+        Console.WriteLine();
+        Console.WriteLine("OData Batch Request Structure (multipart/mixed format):");
+        Console.WriteLine();
+
+        var batchBoundary = "batch_36522ad7";
+        Console.WriteLine("POST /odata/$batch HTTP/1.1");
+        Console.WriteLine($"Content-Type: multipart/mixed; boundary={batchBoundary}");
+        Console.WriteLine();
+        Console.WriteLine($"--{batchBoundary}");
+        Console.WriteLine("Content-Type: application/http");
+        Console.WriteLine("Content-Transfer-Encoding: binary");
+        Console.WriteLine();
+        Console.WriteLine("GET /odata/Products(1) HTTP/1.1");
+        Console.WriteLine("Accept: application/json");
+        Console.WriteLine();
+        Console.WriteLine();
+        Console.WriteLine($"--{batchBoundary}");
+        Console.WriteLine("Content-Type: application/http");
+        Console.WriteLine("Content-Transfer-Encoding: binary");
+        Console.WriteLine();
+        Console.WriteLine("GET /odata/Products(2) HTTP/1.1");
+        Console.WriteLine("Accept: application/json");
+        Console.WriteLine();
+        Console.WriteLine();
+        Console.WriteLine($"--{batchBoundary}--");
+        Console.WriteLine();
+        Console.WriteLine("Key Points:");
+        Console.WriteLine("- Boundary separates individual requests");
+        Console.WriteLine("- Each request has its own HTTP method and headers");
+        Console.WriteLine("- Final boundary ends with double hyphens (--)");
+        Console.WriteLine("- Changesets use nested multipart/mixed for atomic operations");
+        Console.WriteLine();
+        Console.WriteLine("See BATCH_EXAMPLES.md for complete documentation with 5 detailed examples.");
+    }
+
+    #endregion
+
     #region Helper Methods
 
     /// <summary>

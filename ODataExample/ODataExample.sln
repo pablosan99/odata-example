@@ -7,6 +7,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ODataExample", "ODataExampl
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ODataExample.Client", "..\ODataExample.Client\ODataExample.Client.csproj", "{E2576C3F-9A0F-4D19-818D-E0BC24B1BB74}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docs", "docs", "{72461FB0-941C-47CB-AACF-8FD8CC6CD6F9}"
+	ProjectSection(SolutionItems) = preProject
+		..\PRESENTATION_NOTES.md = ..\PRESENTATION_NOTES.md
+		..\BATCH_EXAMPLES.md = ..\BATCH_EXAMPLES.md
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
